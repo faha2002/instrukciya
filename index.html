@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Инструкция для персонала — Касса и учёт</title>
+<style>
+:root{--bg:#f5efe7;--bg2:#efe6da;--card:#fffdf9;--line:#e6dacb;--text:#2a1d17;--muted:#8a776a;
+  --acc:#5b3a2e;--acc2:#a0644a;--soft:#f0e3d6;--ok:#2f8f5b;--warn:#c27a12;--bad:#c2412f;--info:#3a6ea5;
+  --ease:cubic-bezier(.22,1,.36,1);--sh:0 1px 2px rgba(60,35,20,.06),0 12px 40px -12px rgba(60,35,20,.18)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);overflow:hidden;
+  font-family:-apple-system,"SF Pro Display","Segoe UI Variable Display","Segoe UI",Inter,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(60vmax 50vmax at 0% 0%,#f9dcc4aa,transparent 60%),radial-gradient(50vmax 50vmax at 100% 100%,#e4d0bd99,transparent 60%)}
+header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:14px;padding:14px 28px;
+  background:rgba(245,239,231,.78);backdrop-filter:saturate(1.6) blur(18px);border-bottom:1px solid rgba(90,58,46,.08)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em}
+.brand i{width:32px;height:32px;border-radius:10px;background:var(--acc);color:#fff;display:grid;place-items:center;font-style:normal}
+.crumb{color:var(--muted);font-size:.95rem}
+.sp{flex:1}
+.search{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font:inherit;font-size:.92rem;width:240px;outline:none;transition:.3s var(--ease)}
+.search:focus{border-color:var(--acc2);width:300px;box-shadow:0 0 0 4px #a0644a22}
+.btn{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:999px;padding:9px 18px;
+  font:inherit;font-size:.93rem;font-weight:600;cursor:pointer;transition:all .3s var(--ease)}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--sh)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn[hidden],footer[hidden],.search[hidden]{display:none}
+main{position:fixed;inset:0;overflow:auto;padding:92px 5vw 110px}
+.view{max-width:1320px;margin:0 auto;animation:in .7s var(--ease)}
+.view.out{animation:out .3s var(--ease) forwards}
+@keyframes in{from{opacity:0;transform:translateY(24px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+@keyframes out{to{opacity:0;transform:translateY(-14px);filter:blur(6px)}}
+.eyebrow{font-size:.78rem;letter-spacing:.24em;text-transform:uppercase;color:var(--acc2);font-weight:700}
+h1{font-size:clamp(2.4rem,5.6vw,4.6rem);font-weight:800;letter-spacing:-.045em;line-height:1;margin:12px 0 14px}
+h2{font-size:clamp(1.8rem,3.4vw,2.8rem);font-weight:780;letter-spacing:-.035em;line-height:1.05;margin:8px 0 6px}
+.lead{color:var(--muted);font-size:clamp(1rem,1.4vw,1.2rem);max-width:62ch;line-height:1.5}
+.grad{background:linear-gradient(100deg,#5b3a2e,#a0644a 50%,#d39a5c);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;margin-bottom:10px}
+.hero img{width:100%;border-radius:18px;box-shadow:var(--sh);border:1px solid var(--line);transform:perspective(1400px) rotateY(-8deg) rotateX(3deg);transition:transform .8s var(--ease)}
+.hero img:hover{transform:none}
+@media(max-width:950px){.hero{grid-template-columns:1fr}}
+.group{margin-top:36px}
+.group h3{font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;display:flex;gap:10px;align-items:center}
+.group h3::after{content:"";flex:1;height:1px;background:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;cursor:pointer;
+  text-align:left;color:var(--text);font:inherit;transition:all .35s var(--ease);opacity:0;animation:in .6s var(--ease) forwards;position:relative;overflow:hidden}
+.tile{border-top:4px solid var(--c)!important}
+.tile:hover{transform:translateY(-4px);box-shadow:0 14px 40px -14px var(--c);border-color:var(--c)}
+.tile .ico{width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--c) 16%,#fff);display:grid;place-items:center;font-size:1.35rem}
+.tile .cam{color:var(--c)!important;background:color-mix(in srgb,var(--c) 12%,#fff)!important}
+.tile.key{background:linear-gradient(160deg,#fff 0%,color-mix(in srgb,var(--c) 10%,#fff) 100%)!important}
+.tile b{display:block;font-size:1.06rem;margin-top:12px}
+.tile span{display:block;color:var(--muted);font-size:.87rem;margin-top:4px;line-height:1.35}
+.tile .cam{position:absolute;top:14px;right:14px;font-size:.72rem;color:var(--acc2);background:var(--soft);border-radius:999px;padding:3px 8px;font-weight:700}
+.tile.key{background:linear-gradient(160deg,#fff 0%,#f6e6d6 100%);border-color:#dcc0a6}
+
+.path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 22px;color:var(--muted);font-size:.95rem}
+.path i{font-style:normal;opacity:.5}
+.ui{display:inline-block;background:var(--soft);border:1px solid #e2cdb9;border-radius:8px;
+  padding:0 8px;font-weight:650;color:var(--acc);white-space:nowrap;font-size:.94em}
+.cols{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:22px;align-items:start}
+@media(max-width:1000px){.cols{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 24px;box-shadow:0 1px 2px rgba(60,35,20,.04)}
+ol.steps{list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:11px 0 11px 46px;line-height:1.5;font-size:1.03rem;
+  border-bottom:1px solid #f0e6da;opacity:0;animation:in .55s var(--ease) forwards}
+ol.steps li:last-child{border:0}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;
+  background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.88rem}
+.notes{margin-top:14px;display:grid;gap:10px}
+.note{border-radius:16px;padding:13px 16px 13px 18px;line-height:1.45;font-size:.95rem;background:var(--card);border:1px solid var(--line);border-left:4px solid}
+.note b{display:block;margin-bottom:3px}
+.note.tip{border-left-color:var(--ok)}.note.tip b{color:var(--ok)}
+.note.warn{border-left-color:var(--warn)}.note.warn b{color:var(--warn)}
+.note.bad{border-left-color:var(--bad)}.note.bad b{color:var(--bad)}
+.note.info{border-left-color:var(--info)}.note.info b{color:var(--info)}
+table{width:100%;border-collapse:collapse;font-size:.97rem}
+td{padding:10px 6px;border-bottom:1px solid #f0e6da;vertical-align:top;line-height:1.4}
+td:first-child{white-space:nowrap;padding-right:14px}
+
+.shots{position:sticky;top:0;display:grid;gap:14px}
+figure{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:10px;box-shadow:var(--sh);cursor:zoom-in;
+  opacity:0;animation:in .7s var(--ease) .15s forwards;transition:transform .4s var(--ease)}
+figure:hover{transform:translateY(-3px)}
+figure img{display:block;width:100%;border-radius:12px;background:#f3ece4}
+figure.small img{max-width:520px;margin:0 auto}
+figcaption{font-size:.85rem;color:var(--muted);padding:9px 6px 2px;display:flex;justify-content:space-between;gap:10px}
+figcaption em{font-style:normal;color:var(--acc2);font-weight:650;white-space:nowrap}
+
+#lb{position:fixed;inset:0;z-index:20;background:rgba(30,20,15,.82);backdrop-filter:blur(10px);display:none;place-items:center;padding:3vw;cursor:zoom-out}
+#lb.on{display:grid;animation:in .35s var(--ease)}
+#lb img{max-width:100%;max-height:88vh;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+#lb p{color:#f5efe7;text-align:center;margin-top:12px;font-size:.95rem}
+
+footer{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;justify-content:center;align-items:center;gap:10px;padding:14px;
+  background:rgba(245,239,231,.82);backdrop-filter:blur(18px);border-top:1px solid rgba(90,58,46,.08)}
+.dots{display:flex;gap:7px;align-items:center;margin:0 8px}
+.dots b{width:7px;height:7px;border-radius:7px;background:#d6c4b3;transition:all .5s var(--ease)}
+.dots b.on{width:26px;background:var(--acc)}
+.empty{color:var(--muted);margin-top:30px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+@media print{html,body{overflow:visible}header,footer{display:none}main{position:static}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><i>☕</i>Касса и учёт</div>
+  <div class="crumb" id="crumb">Инструкция для персонала</div>
+  <div class="sp"></div>
+  <input class="search" id="q" placeholder="Поиск: цена, стоп, возврат…" oninput="home(this.value)">
+  <button class="btn" id="homeBtn" hidden onclick="home()">⌂ Главное меню</button>
+</header>
+<main id="main"></main>
+<footer id="foot" hidden>
+  <button class="btn" onclick="step(-1)">← Назад</button>
+  <div class="dots" id="dots"></div>
+  <button class="btn pri" id="nextBtn" onclick="step(1)">Далее →</button>
+</footer>
+<div id="lb" onclick="this.classList.remove('on')"><div><img id="lbi" alt=""><p id="lbt"></p></div></div>
+
+<script src="data.js"></script>
+<script>
+const U=s=>`<span class="ui">${s}</span>`;
+const P=(...a)=>a.map(U).join(' <i>›</i> ');
+const S='img/';
+
+// ===== ДАННЫЕ ИНСТРУКЦИИ — в файле «инструкция-подробная.js» =====
+// [[Кнопка]] → плашка, **текст** → жирный
+const F=s=>s.replace(/\[\[([\s\S]*?)\]\]/g,(_,x)=>U(x)).replace(/\*\*([\s\S]*?)\*\*/g,'<b>$1</b>');
+const GROUPS=HELP.groups.map(g=>({name:g.name,c:g.color,key:g.key,items:g.items}));
+const T=Object.fromEntries(Object.entries(HELP.topics).map(([id,t])=>[id,{ico:t.icon,t:t.title,d:t.desc,
+  steps:t.steps.map(s=>({h:s.h,path:s.path,
+    img:s.img&&s.img.map(i=>[i.file,i.caption,i.small?'small':'']),
+    ol:s.ol&&s.ol.map(F),table:s.table&&s.table.map(r=>r.map(F)),
+    notes:s.notes.map(n=>[n.kind,n.title,F(n.text)])}))}]));
+
+// ===== НАВИГАЦИЯ =====
+const main=document.getElementById('main'),foot=document.getElementById('foot'),dots=document.getElementById('dots'),
+ crumb=document.getElementById('crumb'),homeBtn=document.getElementById('homeBtn'),nextBtn=document.getElementById('nextBtn'),q=document.getElementById('q');
+let cur=null,idx=0;
+const ORDER=GROUPS.flatMap(g=>g.items);
+const strip=s=>s.replace(/<[^>]+>/g,' ').toLowerCase();
+
+function swap(html){const v=main.querySelector('.view');
+  const put=()=>{main.innerHTML=`<div class="view">${html}</div>`;main.scrollTop=0};
+  if(v&&!v.dataset.home){v.classList.add('out');setTimeout(put,260)}else put()}
+
+function home(filter=''){cur=null;document.body.style.removeProperty('--acc');document.body.style.removeProperty('--soft');if(location.hash)history.replaceState(null,'',' ');foot.hidden=true;homeBtn.hidden=true;q.hidden=false;
+  crumb.textContent='Инструкция для персонала';
+  const f=filter.trim().toLowerCase();
+  const match=id=>{if(!f)return true;const t=T[id];return strip(t.t+' '+t.d+' '+JSON.stringify(t.steps)).includes(f)};
+  let n=0;const groups=GROUPS.map(g=>({...g,items:g.items.filter(match)})).filter(g=>g.items.length);
+  const html=`${f?'':`<div class="hero"><div><div class="eyebrow">Касса и учёт · кофейня</div>
+   <h1>Инструкция <span class="grad">для персонала</span></h1>
+   <p class="lead">Выберите, что нужно сделать. В каждом разделе — шаги по порядку, настоящие снимки экрана и частые ошибки. Нажмите на снимок, чтобы увеличить. Вернуться — «Главное меню» вверху или Esc.</p></div>
+   <img src="${S}00-home.png" alt="Главный экран программы"></div>`}
+   ${groups.map(g=>`<div class="group"><h3 style="color:${g.c}">● ${g.name}</h3><div class="grid">${g.items.map(id=>{const t=T[id];
+     const shots=t.steps.reduce((a,s)=>a+(s.img?s.img.length:0),0);
+     return `<button class="tile${g.key?' key':''}" style="--c:${g.c};animation-delay:${Math.min(n++,30)*.025}s" onclick="open_('${id}')">${shots?`<div class="cam">📷 ${shots}</div>`:''}<div class="ico">${t.ico}</div><b>${t.t}</b><span>${t.d}</span></button>`}).join('')}</div></div>`).join('')
+   || '<p class="empty">Ничего не найдено. Попробуйте другое слово.</p>'}`;
+  if(f){main.innerHTML=`<div class="view" data-home="1">${html}</div>`}else swap(html)}
+
+function open_(id,i=0){cur=id;idx=i;history.replaceState(null,'','#'+id);homeBtn.hidden=false;foot.hidden=false;q.hidden=true;render()}
+function render(){const t=T[cur],s=t.steps[idx];const gc=GROUPS.find(g=>g.items.includes(cur)).c;
+  document.body.style.setProperty('--acc',gc);document.body.style.setProperty('--soft',gc+'1f');crumb.textContent=`${t.ico} ${t.t}`;
+  dots.innerHTML=t.steps.map((_,k)=>`<b class="${k===idx?'on':''}"></b>`).join('');
+  const last=idx===t.steps.length-1,nx=ORDER[ORDER.indexOf(cur)+1];
+  nextBtn.textContent=last?(nx?`${T[nx].t} →`:'В главное меню'):'Далее →';
+  const imgs=(s.img||[]).map(([f,c,sz],k)=>`<figure class="${sz||''}" style="animation-delay:${.15+k*.12}s" onclick="zoom('${f}','${c}')"><img src="${S}${f}" alt="${c}" loading="lazy"><figcaption>${c}<em>⤢ увеличить</em></figcaption></figure>`).join('');
+  const notes=(s.notes||[]).map(n=>`<div class="note ${n[0]}"><b>${n[1]}</b>${n[2]}</div>`).join('');
+  swap(`<div class="eyebrow">${t.t}${t.steps.length>1?` · шаг ${idx+1} из ${t.steps.length}`:''}</div>
+   <h2>${s.h}</h2>
+   <div class="path">Где: ${P(...s.path)}</div>
+   <div class="cols${imgs?'':' noimg'}">
+    <div><div class="card">${s.ol?`<ol class="steps">${s.ol.map((x,k)=>`<li style="animation-delay:${.08+k*.05}s">${x}</li>`).join('')}</ol>`:''}
+     ${s.table?`<table>${s.table.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`:''}</div>
+     ${notes?`<div class="notes">${notes}</div>`:''}</div>
+    <div class="shots">${imgs||'<div class="note tip"><b>Запомните</b>Если что-то не получилось — вернитесь в главное меню и откройте нужный раздел.</div>'}</div>
+   </div>`)}
+function zoom(f,c){lbi.src=S+f;lbt.textContent=c;lb.classList.add('on')}
+function step(d){if(!cur)return;const t=T[cur];
+  if(idx+d>=0&&idx+d<t.steps.length){idx+=d;render();return}
+  if(d>0){const nx=ORDER[ORDER.indexOf(cur)+1];nx?open_(nx):home()}else{const pv=ORDER[ORDER.indexOf(cur)-1];pv?open_(pv,T[pv].steps.length-1):home()}}
+addEventListener('keydown',e=>{if(lb.classList.contains('on')){if(e.key==='Escape')lb.classList.remove('on');return}
+  if(e.target===q)return;
+  if(e.key==='Escape'||e.key==='Home'){q.value='';home()}
+  if(cur&&e.key==='ArrowRight')step(1);if(cur&&e.key==='ArrowLeft')step(-1)});
+const h=location.hash.slice(1);T[h]?open_(h):home();
+</script>
+</body>
+</html>
